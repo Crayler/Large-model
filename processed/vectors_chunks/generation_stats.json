@@ -1,0 +1,18 @@
+{
+  "total_chunks": 2707,
+  "total_files": 19,
+  "chunk_types": {
+    "paragraph": 1966,
+    "split_paragraph": 43,
+    "sentence_group": 552,
+    "keyword_context": 146
+  },
+  "file_types": {
+    ".md": 2682,
+    ".txt": 21,
+    ".json": 4
+  },
+  "generation_time": 1761047016.208756,
+  "data_dir": "src\\data",
+  "output_dir": "processed\\vectors_chunks"
+}

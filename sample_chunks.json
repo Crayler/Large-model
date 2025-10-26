@@ -1,0 +1,42 @@
+[
+  {
+    "chunk_id": "数据集详细说明.md_0",
+    "file_name": "数据集详细说明.md",
+    "file_type": ".md",
+    "chunk_type": "paragraph",
+    "text": "# 刑法数据集精简说明",
+    "length": 11
+  },
+  {
+    "chunk_id": "数据集详细说明.md_1",
+    "file_name": "数据集详细说明.md",
+    "file_type": ".md",
+    "chunk_type": "paragraph",
+    "text": "## 🎯 数据集概览",
+    "length": 10
+  },
+  {
+    "chunk_id": "数据集详细说明.md_2",
+    "file_name": "数据集详细说明.md",
+    "file_type": ".md",
+    "chunk_type": "split_paragraph",
+    "text": "### 基本信息 - **数据集名称**: 中国刑法条文与刑事案例数据集 - **核心数据**: 结构化刑法条文 + 真实刑事案例 + 语义向量数据 - **数据规模**: 416条刑法条文 + 17,131个刑事案例 - **向量模型**: thunlp/Lawformer (768维) - **存储位置**: `data/processed/` 目录 - **数据状态**: ✅ **预处理完成，可直接用于法律AI系统**",
+    "length": 214
+  },
+  {
+    "chunk_id": "数据集详细说明.md_3",
+    "file_name": "数据集详细说明.md",
+    "file_type": ".md",
+    "chunk_type": "split_paragraph",
+    "text": "### 数据构成 | 数据类型 | 文件位置 | 记录数 | 文件大小 | 说明 | |----------|----------|--------|----------|------| | 刑法条文 | `criminal/criminal_articles.pkl` | 416条 | 0.23MB | 完整条文内容与元数据 | | 刑事案例 | `criminal/criminal_cases.pkl` | 17,131个 | 20.8MB | 完整案件事实与标注 | | 条文向量 | `vectors/criminal_articles_vectors.pkl` | 416个 | 1.25MB | 768维语义向量 | | 案例向量 | `vectors/criminal_cases_vectors.pkl` | 17,131个 | 51.89MB | 768维语义向量 |",
+    "length": 395
+  },
+  {
+    "chunk_id": "数据集详细说明.md_4",
+    "file_name": "数据集详细说明.md",
+    "file_type": ".md",
+    "chunk_type": "paragraph",
+    "text": "---",
+    "length": 3
+  }
+]

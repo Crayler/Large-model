@@ -1,0 +1,211 @@
+[
+  {
+    "file_name": "数据集详细说明.md",
+    "file_path": "src\\data\\数据集详细说明.md",
+    "file_type": ".md",
+    "total_chunks": 79,
+    "chunk_types": {
+      "paragraph": 46,
+      "sentence_group": 26,
+      "keyword_context": 7
+    }
+  },
+  {
+    "file_name": "crime.txt",
+    "file_path": "src\\data\\cases\\crime.txt",
+    "file_type": ".txt",
+    "total_chunks": 11,
+    "chunk_types": {
+      "paragraph": 2,
+      "sentence_group": 1,
+      "keyword_context": 8
+    }
+  },
+  {
+    "file_name": "knowledge_graph.meta.json",
+    "file_path": "src\\data\\processed\\knowledge_graph\\knowledge_graph.meta.json",
+    "file_type": ".json",
+    "total_chunks": 2,
+    "chunk_types": {
+      "paragraph": 1,
+      "sentence_group": 1,
+      "keyword_context": 0
+    }
+  },
+  {
+    "file_name": "_index.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\_index.md",
+    "file_type": ".md",
+    "total_chunks": 2,
+    "chunk_types": {
+      "paragraph": 1,
+      "sentence_group": 1,
+      "keyword_context": 0
+    }
+  },
+  {
+    "file_name": "刑法.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法.md",
+    "file_type": ".md",
+    "total_chunks": 1588,
+    "chunk_types": {
+      "paragraph": 1262,
+      "sentence_group": 316,
+      "keyword_context": 10
+    }
+  },
+  {
+    "file_name": "刑法修正案.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案.md",
+    "file_type": ".md",
+    "total_chunks": 43,
+    "chunk_types": {
+      "paragraph": 28,
+      "sentence_group": 7,
+      "keyword_context": 8
+    }
+  },
+  {
+    "file_name": "刑法修正案（七）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（七）.md",
+    "file_type": ".md",
+    "total_chunks": 48,
+    "chunk_types": {
+      "paragraph": 30,
+      "sentence_group": 10,
+      "keyword_context": 8
+    }
+  },
+  {
+    "file_name": "刑法修正案（三）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（三）.md",
+    "file_type": ".md",
+    "total_chunks": 30,
+    "chunk_types": {
+      "paragraph": 16,
+      "sentence_group": 5,
+      "keyword_context": 9
+    }
+  },
+  {
+    "file_name": "刑法修正案（九）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（九）.md",
+    "file_type": ".md",
+    "total_chunks": 185,
+    "chunk_types": {
+      "paragraph": 137,
+      "sentence_group": 39,
+      "keyword_context": 9
+    }
+  },
+  {
+    "file_name": "刑法修正案（二）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（二）.md",
+    "file_type": ".md",
+    "total_chunks": 13,
+    "chunk_types": {
+      "paragraph": 6,
+      "sentence_group": 1,
+      "keyword_context": 6
+    }
+  },
+  {
+    "file_name": "刑法修正案（五）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（五）.md",
+    "file_type": ".md",
+    "total_chunks": 32,
+    "chunk_types": {
+      "paragraph": 21,
+      "sentence_group": 4,
+      "keyword_context": 7
+    }
+  },
+  {
+    "file_name": "刑法修正案（八）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（八）.md",
+    "file_type": ".md",
+    "total_chunks": 147,
+    "chunk_types": {
+      "paragraph": 110,
+      "sentence_group": 28,
+      "keyword_context": 9
+    }
+  },
+  {
+    "file_name": "刑法修正案（六）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（六）.md",
+    "file_type": ".md",
+    "total_chunks": 69,
+    "chunk_types": {
+      "paragraph": 49,
+      "sentence_group": 11,
+      "keyword_context": 9
+    }
+  },
+  {
+    "file_name": "刑法修正案（十一）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（十一）.md",
+    "file_type": ".md",
+    "total_chunks": 179,
+    "chunk_types": {
+      "paragraph": 143,
+      "sentence_group": 28,
+      "keyword_context": 8
+    }
+  },
+  {
+    "file_name": "刑法修正案（十二）(2023-12-29).md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（十二）(2023-12-29).md",
+    "file_type": ".md",
+    "total_chunks": 40,
+    "chunk_types": {
+      "paragraph": 26,
+      "sentence_group": 6,
+      "keyword_context": 8
+    }
+  },
+  {
+    "file_name": "刑法修正案（十）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（十）.md",
+    "file_type": ".md",
+    "total_chunks": 16,
+    "chunk_types": {
+      "paragraph": 7,
+      "sentence_group": 2,
+      "keyword_context": 7
+    }
+  },
+  {
+    "file_name": "刑法修正案（四）.md",
+    "file_path": "src\\data\\laws\\categories\\刑法\\刑法修正案（四）.md",
+    "file_type": ".md",
+    "total_chunks": 36,
+    "chunk_types": {
+      "paragraph": 21,
+      "sentence_group": 6,
+      "keyword_context": 9
+    }
+  },
+  {
+    "file_name": "README.md",
+    "file_path": "src\\data\\processed\\vectors\\README.md",
+    "file_type": ".md",
+    "total_chunks": 92,
+    "chunk_types": {
+      "paragraph": 56,
+      "sentence_group": 27,
+      "keyword_context": 9
+    }
+  },
+  {
+    "file_name": "knowledge_graph_crimes_list.txt",
+    "file_path": "src\\data\\processed\\knowledge_graph\\knowledge_graph_crimes_list.txt",
+    "file_type": ".txt",
+    "total_chunks": 10,
+    "chunk_types": {
+      "paragraph": 2,
+      "sentence_group": 1,
+      "keyword_context": 7
+    }
+  }
+]

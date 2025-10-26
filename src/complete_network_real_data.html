@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>法律知识图谱 - 真实数据可视化</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .data-source {
+            background: #f8f9fa;
+            padding: 15px;
+            border-bottom: 2px solid #dee2e6;
+            text-align: center;
+            color: #495057;
+        }
+        
+        .data-source strong {
+            color: #007bff;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #ecf0f1;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        
+        #graph-container {
+            width: 100%;
+            height: 700px;
+            background: #fafafa;
+            position: relative;
+        }
+        
+        .node {
+            cursor: pointer;
+        }
+        
+        .node circle {
+            stroke: #fff;
+            stroke-width: 3px;
+            transition: all 0.3s;
+        }
+        
+        .node:hover circle {
+            stroke-width: 5px;
+            filter: brightness(1.1);
+        }
+        
+        .node text {
+            font-size: 11px;
+            font-weight: bold;
+            text-anchor: middle;
+            pointer-events: none;
+            text-shadow: 1px 1px 2px white;
+        }
+        
+        .link {
+            stroke: #999;
+            stroke-opacity: 0.6;
+            transition: all 0.3s;
+        }
+        
+        .link:hover {
+            stroke: #333;
+            stroke-opacity: 1;
+        }
+        
+        .tooltip {
+            position: absolute;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            border-radius: 8px;
+            pointer-events: none;
+            font-size: 13px;
+            z-index: 1000;
+            max-width: 250px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        
+        .legend {
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .legend-item {
+            display: inline-block;
+            margin: 0 25px;
+            font-size: 15px;
+        }
+        
+        .legend-color {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+            vertical-align: middle;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            text-align: center;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .control-group button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .control-group button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ 法律知识图谱可视化</h1>
+            <p>基于真实数据的罪名-法条关系网络</p>
+        </div>
+        
+        <div class="data-source">
+            📁 数据来源: <strong>data\processed\knowledge_graph\knowledge_graph.pkl</strong>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">385</div>
+                <div class="stat-label">节点数量</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">93</div>
+                <div class="stat-label">关系数量</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">202</div>
+                <div class="stat-label">罪名节点</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">183</div>
+                <div class="stat-label">法条节点</div>
+            </div>
+        </div>
+        
+        <div id="graph-container"></div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #FF6B6B;"></span>
+                <strong>罪名节点</strong> - 刑事罪名
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #4ECDC4;"></span>
+                <strong>法条节点</strong> - 刑法条文
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>图谱控制</label>
+                <button onclick="resetSimulation()">🔄 重置布局</button>
+            </div>
+            <div class="control-group">
+                <label>缩放控制</label>
+                <button onclick="zoomIn()">🔍 放大</button>
+                <button onclick="zoomOut()">🔍 缩小</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据
+        const nodes = [{"id": "crime_[走私、贩卖、运输、制造]毒品", "label": "[走私、贩卖、运输、制造]毒品罪", "type": "crime", "size": 50, "color": "#FF6B6B", "case_count": 2171}, {"id": "crime_受贿", "label": "受贿罪", "type": "crime", "size": 50, "color": "#FF6B6B", "case_count": 1211}, {"id": "crime_盗窃", "label": "盗窃罪", "type": "crime", "size": 50, "color": "#FF6B6B", "case_count": 1108}, {"id": "crime_抢劫", "label": "抢劫罪", "type": "crime", "size": 50, "color": "#FF6B6B", "case_count": 796}, {"id": "crime_贪污", "label": "贪污罪", "type": "crime", "size": 50, "color": "#FF6B6B", "case_count": 596}, {"id": "crime_故意伤害", "label": "故意伤害罪", "type": "crime", "size": 50, "color": "#FF6B6B", "case_count": 595}, {"id": "crime_行贿", "label": "行贿罪", "type": "crime", "size": 43.3, "color": "#FF6B6B", "case_count": 433}, {"id": "crime_诈骗", "label": "诈骗罪", "type": "crime", "size": 36.3, "color": "#FF6B6B", "case_count": 363}, {"id": "crime_信用卡诈骗", "label": "信用卡诈骗罪", "type": "crime", "size": 34.8, "color": "#FF6B6B", "case_count": 348}, {"id": "crime_虚开增值税专用发票、用于骗取出口退税、抵扣税款发票", "label": "虚开增值税专用发票、用于骗取出口退税、抵扣税款发票罪", "type": "crime", "size": 33.5, "color": "#FF6B6B", "case_count": 335}, {"id": "crime_寻衅滋事", "label": "寻衅滋事罪", "type": "crime", "size": 30.1, "color": "#FF6B6B", "case_count": 301}, {"id": "crime_容留他人吸毒", "label": "容留他人吸毒罪", "type": "crime", "size": 29.0, "color": "#FF6B6B", "case_count": 290}, {"id": "crime_危险驾驶", "label": "危险驾驶罪", "type": "crime", "size": 29.0, "color": "#FF6B6B", "case_count": 290}, {"id": "crime_伪造、变造、买卖]国家机关[公文、证件、印章", "label": "伪造、变造、买卖]国家机关[公文、证件、印章罪", "type": "crime", "size": 28.6, "color": "#FF6B6B", "case_count": 286}, {"id": "crime_滥用职权", "label": "滥用职权罪", "type": "crime", "size": 28.5, "color": "#FF6B6B", "case_count": 285}, {"id": "crime_非法拘禁", "label": "非法拘禁罪", "type": "crime", "size": 27.9, "color": "#FF6B6B", "case_count": 279}, {"id": "crime_[组织、强迫、引诱、容留、介绍]卖淫", "label": "[组织、强迫、引诱、容留、介绍]卖淫罪", "type": "crime", "size": 27.5, "color": "#FF6B6B", "case_count": 275}, {"id": "crime_[制造、贩卖、传播]淫秽物品", "label": "[制造、贩卖、传播]淫秽物品罪", "type": "crime", "size": 27.3, "color": "#FF6B6B", "case_count": 273}, {"id": "crime_非法[持有、私藏][枪支、弹药]", "label": "非法[持有、私藏][枪支、弹药]罪", "type": "crime", "size": 27.0, "color": "#FF6B6B", "case_count": 270}, {"id": "crime_强奸", "label": "强奸罪", "type": "crime", "size": 26.8, "color": "#FF6B6B", "case_count": 268}, {"id": "crime_妨害公务", "label": "妨害公务罪", "type": "crime", "size": 25.8, "color": "#FF6B6B", "case_count": 258}, {"id": "crime_合同诈骗", "label": "合同诈骗罪", "type": "crime", "size": 25.5, "color": "#FF6B6B", "case_count": 255}, {"id": "crime_职务侵占", "label": "职务侵占罪", "type": "crime", "size": 24.9, "color": "#FF6B6B", "case_count": 249}, {"id": "crime_挪用公款", "label": "挪用公款罪", "type": "crime", "size": 24.5, "color": "#FF6B6B", "case_count": 245}, {"id": "crime_非法持有毒品", "label": "非法持有毒品罪", "type": "crime", "size": 24.3, "color": "#FF6B6B", "case_count": 243}, {"id": "crime_伪造[公司、企业、事业单位、人民团体]印章", "label": "伪造[公司、企业、事业单位、人民团体]印章罪", "type": "crime", "size": 24.3, "color": "#FF6B6B", "case_count": 243}, {"id": "crime_掩饰、隐瞒][犯所得、犯所得收益", "label": "掩饰、隐瞒][犯所得、犯所得收益罪", "type": "crime", "size": 23.8, "color": "#FF6B6B", "case_count": 238}, {"id": "crime_开设赌场", "label": "开设赌场罪", "type": "crime", "size": 23.6, "color": "#FF6B6B", "case_count": 236}, {"id": "crime_非国家工作人员受贿", "label": "非国家工作人员受贿罪", "type": "crime", "size": 23.3, "color": "#FF6B6B", "case_count": 233}, {"id": "crime_玩忽职守", "label": "玩忽职守罪", "type": "crime", "size": 22.8, "color": "#FF6B6B", "case_count": 228}, {"id": "crime_拒不支付劳动报酬", "label": "拒不支付劳动报酬罪", "type": "crime", "size": 22.0, "color": "#FF6B6B", "case_count": 220}, {"id": "crime_非法占用农用地", "label": "非法占用农用地罪", "type": "crime", "size": 21.8, "color": "#FF6B6B", "case_count": 218}, {"id": "crime_敲诈勒索", "label": "敲诈勒索罪", "type": "crime", "size": 21.7, "color": "#FF6B6B", "case_count": 217}, {"id": "crime_非法吸收公众存款", "label": "非法吸收公众存款罪", "type": "crime", "size": 21.6, "color": "#FF6B6B", "case_count": 216}, {"id": "crime_滥伐林木", "label": "滥伐林木罪", "type": "crime", "size": 21.5, "color": "#FF6B6B", "case_count": 215}, {"id": "crime_窝藏、包庇", "label": "窝藏、包庇罪", "type": "crime", "size": 21.4, "color": "#FF6B6B", "case_count": 214}, {"id": "crime_故意杀人", "label": "故意杀人罪", "type": "crime", "size": 21.3, "color": "#FF6B6B", "case_count": 213}, {"id": "crime_非法[制造、买卖、运输、邮寄、储存][枪支、弹药、爆炸物]", "label": "非法[制造、买卖、运输、邮寄、储存][枪支、弹药、爆炸物]罪", "type": "crime", "size": 21.2, "color": "#FF6B6B", "case_count": 212}, {"id": "crime_假冒注册商标", "label": "假冒注册商标罪", "type": "crime", "size": 21.1, "color": "#FF6B6B", "case_count": 211}, {"id": "crime_挪用资金", "label": "挪用资金罪", "type": "crime", "size": 21.0, "color": "#FF6B6B", "case_count": 210}, {"id": "crime_故意毁坏财物", "label": "故意毁坏财物罪", "type": "crime", "size": 20.7, "color": "#FF6B6B", "case_count": 207}, {"id": "crime_[引诱、容留、介绍]卖淫", "label": "[引诱、容留、介绍]卖淫罪", "type": "crime", "size": 20.6, "color": "#FF6B6B", "case_count": 206}, {"id": "crime_骗取[贷款、票据承兑、金融票证]", "label": "骗取[贷款、票据承兑、金融票证]罪", "type": "crime", "size": 20.3, "color": "#FF6B6B", "case_count": 203}, {"id": "crime_[制作、复制、出版、贩卖、传播]淫秽物品牟利", "label": "[制作、复制、出版、贩卖、传播]淫秽物品牟利罪", "type": "crime", "size": 20.3, "color": "#FF6B6B", "case_count": 203}, {"id": "crime_盗伐林木", "label": "盗伐林木罪", "type": "crime", "size": 20.2, "color": "#FF6B6B", "case_count": 202}, {"id": "crime_污染环境", "label": "污染环境罪", "type": "crime", "size": 20.2, "color": "#FF6B6B", "case_count": 202}, {"id": "crime_放火", "label": "放火罪", "type": "crime", "size": 20.0, "color": "#FF6B6B", "case_count": 200}, {"id": "crime_非法经营", "label": "非法经营罪", "type": "crime", "size": 20.0, "color": "#FF6B6B", "case_count": 200}, {"id": "crime_[生产、销售]假药", "label": "[生产、销售]假药罪", "type": "crime", "size": 20.0, "color": "#FF6B6B", "case_count": 200}, {"id": "crime_非法种植毒品原植物", "label": "非法种植毒品原植物罪", "type": "crime", "size": 19.9, "color": "#FF6B6B", "case_count": 199}, {"id": "crime_交通肇事", "label": "交通肇事罪", "type": "crime", "size": 19.9, "color": "#FF6B6B", "case_count": 199}, {"id": "crime_拒不执行[判决、裁定]", "label": "拒不执行[判决、裁定]罪", "type": "crime", "size": 19.9, "color": "#FF6B6B", "case_count": 199}, {"id": "crime_失火", "label": "失火罪", "type": "crime", "size": 19.8, "color": "#FF6B6B", "case_count": 198}, {"id": "crime_聚众斗殴", "label": "聚众斗殴罪", "type": "crime", "size": 19.7, "color": "#FF6B6B", "case_count": 197}, {"id": "crime_销售假冒注册商标的商品", "label": "销售假冒注册商标的商品罪", "type": "crime", "size": 19.7, "color": "#FF6B6B", "case_count": 197}, {"id": "crime_非法行医", "label": "非法行医罪", "type": "crime", "size": 19.5, "color": "#FF6B6B", "case_count": 195}, {"id": "crime_过失致人死亡", "label": "过失致人死亡罪", "type": "crime", "size": 19.4, "color": "#FF6B6B", "case_count": 194}, {"id": "crime_[生产、销售][有毒、有害]食品", "label": "[生产、销售][有毒、有害]食品罪", "type": "crime", "size": 19.4, "color": "#FF6B6B", "case_count": 194}, {"id": "crime_[生产、销售]不符合安全标准的食品", "label": "[生产、销售]不符合安全标准的食品罪", "type": "crime", "size": 19.4, "color": "#FF6B6B", "case_count": 194}, {"id": "crime_抢夺", "label": "抢夺罪", "type": "crime", "size": 18.9, "color": "#FF6B6B", "case_count": 189}, {"id": "crime_重大责任事故", "label": "重大责任事故罪", "type": "crime", "size": 18.1, "color": "#FF6B6B", "case_count": 181}, {"id": "crime_赌博", "label": "赌博罪", "type": "crime", "size": 16.2, "color": "#FF6B6B", "case_count": 162}, {"id": "crime_非法[采伐、毁坏]国家重点保护植物", "label": "非法[采伐、毁坏]国家重点保护植物罪", "type": "crime", "size": 16.0, "color": "#FF6B6B", "case_count": 160}, {"id": "crime_非法狩猎", "label": "非法狩猎罪", "type": "crime", "size": 15.2, "color": "#FF6B6B", "case_count": 152}, {"id": "crime_猥亵儿童", "label": "猥亵儿童罪", "type": "crime", "size": 13.9, "color": "#FF6B6B", "case_count": 139}, {"id": "crime_单位行贿", "label": "单位行贿罪", "type": "crime", "size": 13.7, "color": "#FF6B6B", "case_count": 137}, {"id": "crime_非法侵入住宅", "label": "非法侵入住宅罪", "type": "crime", "size": 12.8, "color": "#FF6B6B", "case_count": 128}, {"id": "crime_传播淫秽物品", "label": "传播淫秽物品罪", "type": "crime", "size": 11.9, "color": "#FF6B6B", "case_count": 119}, {"id": "crime_招摇撞骗", "label": "招摇撞骗罪", "type": "crime", "size": 11.3, "color": "#FF6B6B", "case_count": 113}, {"id": "crime_[生产、销售]伪劣产品", "label": "[生产、销售]伪劣产品罪", "type": "crime", "size": 11.1, "color": "#FF6B6B", "case_count": 111}, {"id": "crime_走私普通[货物、物品]", "label": "走私普通[货物、物品]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 96}, {"id": "crime_妨害信用卡管理", "label": "妨害信用卡管理罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 96}, {"id": "crime_过失致人重伤", "label": "过失致人重伤罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 88}, {"id": "crime_以危险方法危害公共安全", "label": "以危险方法危害公共安全罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 84}, {"id": "crime_非法采矿", "label": "非法采矿罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 82}, {"id": "crime_集资诈骗", "label": "集资诈骗罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 75}, {"id": "crime_[伪造、变造]居民身份证", "label": "[伪造、变造]居民身份证罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 66}, {"id": "crime_破坏生产经营", "label": "破坏生产经营罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 65}, {"id": "crime_非法捕捞水产品", "label": "非法捕捞水产品罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 65}, {"id": "crime_拐卖[妇女、儿童]", "label": "拐卖[妇女、儿童]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 63}, {"id": "crime_绑架", "label": "绑架罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 60}, {"id": "crime_破坏[广播电视设施、公用电信设施]", "label": "破坏[广播电视设施、公用电信设施]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 60}, {"id": "crime_重婚", "label": "重婚罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 58}, {"id": "crime_持有伪造的发票", "label": "持有伪造的发票罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 55}, {"id": "crime_破坏电力设备", "label": "破坏电力设备罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 54}, {"id": "crime_强制[猥亵、侮辱]妇女", "label": "强制[猥亵、侮辱]妇女罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 54}, {"id": "crime_非法[转让、倒卖]土地使用权", "label": "非法[转让、倒卖]土地使用权罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 52}, {"id": "crime_对非国家工作人员行贿", "label": "对非国家工作人员行贿罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 47}, {"id": "crime_侵犯著作权", "label": "侵犯著作权罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 45}, {"id": "crime_非法[猎捕、杀害][珍贵、濒危]野生动物", "label": "非法[猎捕、杀害][珍贵、濒危]野生动物罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 44}, {"id": "crime_虚开发票", "label": "虚开发票罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 41}, {"id": "crime_非法[收购、运输、加工、出售][国家重点保护植物、国家重点保护植物制品]", "label": "非法[收购、运输、加工、出售][国家重点保护植物、国家重点保护植物制品]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 41}, {"id": "crime_妨害作证", "label": "妨害作证罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 36}, {"id": "crime_扰乱无线电通讯管理秩序", "label": "扰乱无线电通讯管理秩序罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 36}, {"id": "crime_重大劳动安全事故", "label": "重大劳动安全事故罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 36}, {"id": "crime_非法处置[查封、扣押、冻结]的财产", "label": "非法处置[查封、扣押、冻结]的财产罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 36}, {"id": "crime_[组织、领导]传销活动", "label": "[组织、领导]传销活动罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 35}, {"id": "crime_[持有、使用]假币", "label": "[持有、使用]假币罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 35}, {"id": "crime_爆炸", "label": "爆炸罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 34}, {"id": "crime_投放危险物质", "label": "投放危险物质罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 34}, {"id": "crime_非法获取公民个人信息", "label": "非法获取公民个人信息罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 33}, {"id": "crime_保险诈骗", "label": "保险诈骗罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 32}, {"id": "crime_组织卖淫", "label": "组织卖淫罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 31}, {"id": "crime_盗掘[古文化遗址、古墓葬]", "label": "盗掘[古文化遗址、古墓葬]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 30}, {"id": "crime_强迫交易", "label": "强迫交易罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 30}, {"id": "crime_协助组织卖淫", "label": "协助组织卖淫罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 28}, {"id": "crime_聚众扰乱社会秩序", "label": "聚众扰乱社会秩序罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 28}, {"id": "crime_单位受贿", "label": "单位受贿罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 27}, {"id": "crime_违法发放贷款", "label": "违法发放贷款罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 27}, {"id": "crime_破坏易燃易爆设备", "label": "破坏易燃易爆设备罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 27}, {"id": "crime_串通投标", "label": "串通投标罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 25}, {"id": "crime_票据诈骗", "label": "票据诈骗罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 25}, {"id": "crime_非法出售发票", "label": "非法出售发票罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 24}, {"id": "crime_诬告陷害", "label": "诬告陷害罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 24}, {"id": "crime_帮助[毁灭、伪造]证据", "label": "帮助[毁灭、伪造]证据罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 23}, {"id": "crime_利用影响力受贿", "label": "利用影响力受贿罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 22}, {"id": "crime_逃税", "label": "逃税罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 22}, {"id": "crime_冒充军人招摇撞骗", "label": "冒充军人招摇撞骗罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 22}, {"id": "crime_介绍贿赂", "label": "介绍贿赂罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 22}, {"id": "crime_脱逃", "label": "脱逃罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 22}, {"id": "crime_贷款诈骗", "label": "贷款诈骗罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 21}, {"id": "crime_[伪造、变造]金融票证", "label": "[伪造、变造]金融票证罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 21}, {"id": "crime_[出售、购买、运输]假币", "label": "[出售、购买、运输]假币罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 20}, {"id": "crime_非法买卖制毒物品", "label": "非法买卖制毒物品罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 19}, {"id": "crime_虚报注册资本", "label": "虚报注册资本罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 17}, {"id": "crime_[引诱、教唆、欺骗]他人吸毒", "label": "[引诱、教唆、欺骗]他人吸毒罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 16}, {"id": "crime_徇私枉法", "label": "徇私枉法罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 16}, {"id": "crime_伪造、变造、买卖]武装部队[公文、证件、印章", "label": "伪造、变造、买卖]武装部队[公文、证件、印章罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 16}, {"id": "crime_私分国有资产", "label": "私分国有资产罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 16}, {"id": "crime_聚众扰乱[公共场所秩序、交通秩序]", "label": "聚众扰乱[公共场所秩序、交通秩序]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 15}, {"id": "crime_帮助犯分子逃避处罚", "label": "帮助犯分子逃避处罚罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 15}, {"id": "crime_侵占", "label": "侵占罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 14}, {"id": "crime_走私国家禁止进出口的[货物、物品]", "label": "走私国家禁止进出口的[货物、物品]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 14}, {"id": "crime_伪证", "label": "伪证罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 14}, {"id": "crime_巨额财产来源不明", "label": "巨额财产来源不明罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 13}, {"id": "crime_过失以危险方法危害公共安全", "label": "过失以危险方法危害公共安全罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 13}, {"id": "crime_破坏计算机信息系统", "label": "破坏计算机信息系统罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 13}, {"id": "crime_拐骗儿童", "label": "拐骗儿童罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 13}, {"id": "crime_[编造、故意传播]虚假恐怖信息", "label": "[编造、故意传播]虚假恐怖信息罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 13}, {"id": "crime_隐匿、故意销毁][会计凭证、会计帐簿、财务会计报告", "label": "隐匿、故意销毁][会计凭证、会计帐簿、财务会计报告罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 12}, {"id": "crime_对单位行贿", "label": "对单位行贿罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 12}, {"id": "crime_遗弃", "label": "遗弃罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 12}, {"id": "crime_窝藏、转移、隐瞒][毒品、毒赃", "label": "窝藏、转移、隐瞒][毒品、毒赃罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 11}, {"id": "crime_走私[珍贵动物、珍贵动物制品]", "label": "走私[珍贵动物、珍贵动物制品]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 11}, {"id": "crime_动植物检疫徇私舞弊", "label": "动植物检疫徇私舞弊罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 10}, {"id": "crime_强迫卖淫", "label": "强迫卖淫罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 10}, {"id": "crime_[窃取、收买、非法提供]信用卡信息", "label": "[窃取、收买、非法提供]信用卡信息罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 9}, {"id": "crime_非法进行节育手术", "label": "非法进行节育手术罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 9}, {"id": "crime_破坏监管秩序", "label": "破坏监管秩序罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_盗窃、抢夺][枪支、弹药、爆炸物", "label": "盗窃、抢夺][枪支、弹药、爆炸物罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_盗窃、抢夺][枪支、弹药、爆炸物、危险物质", "label": "盗窃、抢夺][枪支、弹药、爆炸物、危险物质罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_非法携带[枪支、弹药、管制刀具、危险物品]危及公共安全", "label": "非法携带[枪支、弹药、管制刀具、危险物品]危及公共安全罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_非法[收购、运输][盗伐、滥伐]的林木", "label": "非法[收购、运输][盗伐、滥伐]的林木罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_非法[生产、销售]间谍专用器材", "label": "非法[生产、销售]间谍专用器材罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_非法[制造、销售]非法制造的注册商标标识", "label": "非法[制造、销售]非法制造的注册商标标识罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_非法组织卖血", "label": "非法组织卖血罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_非法[制造、出售]非法制造的发票", "label": "非法[制造、出售]非法制造的发票罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 8}, {"id": "crime_走私[武器、弹药]", "label": "走私[武器、弹药]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 7}, {"id": "crime_传播性病", "label": "传播性病罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 7}, {"id": "crime_虐待", "label": "虐待罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 7}, {"id": "crime_侮辱", "label": "侮辱罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 6}, {"id": "crime_提供[侵入、非法控制计算机信息系统][程序、工具]", "label": "提供[侵入、非法控制计算机信息系统][程序、工具]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 6}, {"id": "crime_收买被拐卖的[妇女、儿童]", "label": "收买被拐卖的[妇女、儿童]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 6}, {"id": "crime_非法[生产、买卖]警用装备", "label": "非法[生产、买卖]警用装备罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 6}, {"id": "crime_包庇毒品犯分子", "label": "包庇毒品犯分子罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 5}, {"id": "crime_徇私舞弊[不征、少征]税款", "label": "徇私舞弊[不征、少征]税款罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 5}, {"id": "crime_非法[制造、买卖、运输、储存]危险物质", "label": "非法[制造、买卖、运输、储存]危险物质罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 5}, {"id": "crime_破坏交通设施", "label": "破坏交通设施罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 5}, {"id": "crime_走私废物", "label": "走私废物罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 5}, {"id": "crime_[盗窃、侮辱]尸体", "label": "[盗窃、侮辱]尸体罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 5}, {"id": "crime_传授犯方法", "label": "传授犯方法罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 5}, {"id": "crime_生产、销售]伪劣[农药、兽药、化肥、种子", "label": "生产、销售]伪劣[农药、兽药、化肥、种子罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 4}, {"id": "crime_过失投放危险物质", "label": "过失投放危险物质罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 4}, {"id": "crime_经济犯", "label": "经济犯罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 4}, {"id": "crime_过失损坏[广播电视设施、公用电信设施]", "label": "过失损坏[广播电视设施、公用电信设施]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 4}, {"id": "crime_招收[公务员、学生]徇私舞弊", "label": "招收[公务员、学生]徇私舞弊罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 4}, {"id": "crime_聚众冲击国家机关", "label": "聚众冲击国家机关罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 4}, {"id": "crime_徇私舞弊不移交刑事案件", "label": "徇私舞弊不移交刑事案件罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 4}, {"id": "crime_强迫他人吸毒", "label": "强迫他人吸毒罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 4}, {"id": "crime_挪用特定款物", "label": "挪用特定款物罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_金融凭证诈骗", "label": "金融凭证诈骗罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_劫持[船只、汽车]", "label": "劫持[船只、汽车]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_危险物品肇事", "label": "危险物品肇事罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_倒卖[车票、船票]", "label": "倒卖[车票、船票]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_非法获取国家秘密", "label": "非法获取国家秘密罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_非法[收购、运输、出售][珍贵、濒危野生动物、珍贵、濒危野生动物]制品", "label": "非法[收购、运输、出售][珍贵、濒危野生动物、珍贵、濒危野生动物]制品罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_[伪造、倒卖]伪造的有价票证", "label": "[伪造、倒卖]伪造的有价票证罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_强迫劳动", "label": "强迫劳动罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_洗钱", "label": "洗钱罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_过失损坏[武器装备、军事设施、军事通信]", "label": "过失损坏[武器装备、军事设施、军事通信]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_[组织、领导、参加]黑社会性质组织", "label": "[组织、领导、参加]黑社会性质组织罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_伪造货币", "label": "伪造货币罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 3}, {"id": "crime_[窝藏、转移、收购、销售]赃物", "label": "[窝藏、转移、收购、销售]赃物罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_虐待被监管人", "label": "虐待被监管人罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_诽谤", "label": "诽谤罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_破坏交通工具", "label": "破坏交通工具罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_打击报复证人", "label": "打击报复证人罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_倒卖文物", "label": "倒卖文物罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_非法[买卖、运输、携带、持有]毒品原植物[种子、幼苗]", "label": "非法[买卖、运输、携带、持有]毒品原植物[种子、幼苗]罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_高利转贷", "label": "高利转贷罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_聚众哄抢", "label": "聚众哄抢罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 2}, {"id": "crime_走私", "label": "走私罪", "type": "crime", "size": 10, "color": "#FF6B6B", "case_count": 1}, {"id": "article_347", "label": "第347条", "type": "article", "size": 50, "color": "#4ECDC4", "case_count": 1788}, {"id": "article_264", "label": "第264条", "type": "article", "size": 50, "color": "#4ECDC4", "case_count": 1142}, {"id": "article_383", "label": "第383条", "type": "article", "size": 50, "color": "#4ECDC4", "case_count": 876}, {"id": "article_234", "label": "第234条", "type": "article", "size": 50, "color": "#4ECDC4", "case_count": 593}, {"id": "article_280", "label": "第280条", "type": "article", "size": 50, "color": "#4ECDC4", "case_count": 593}, {"id": "article_263", "label": "第263条", "type": "article", "size": 50, "color": "#4ECDC4", "case_count": 505}, {"id": "article_133", "label": "第133条", "type": "article", "size": 48.9, "color": "#4ECDC4", "case_count": 489}, {"id": "article_385", "label": "第385条", "type": "article", "size": 43.4, "color": "#4ECDC4", "case_count": 434}, {"id": "article_363", "label": "第363条", "type": "article", "size": 42.5, "color": "#4ECDC4", "case_count": 425}, {"id": "article_345", "label": "第345条", "type": "article", "size": 42.3, "color": "#4ECDC4", "case_count": 423}, {"id": "article_386", "label": "第386条", "type": "article", "size": 40.8, "color": "#4ECDC4", "case_count": 408}, {"id": "article_359", "label": "第359条", "type": "article", "size": 39.9, "color": "#4ECDC4", "case_count": 399}, {"id": "article_397", "label": "第397条", "type": "article", "size": 39.2, "color": "#4ECDC4", "case_count": 392}, {"id": "article_303", "label": "第303条", "type": "article", "size": 39.1, "color": "#4ECDC4", "case_count": 391}, {"id": "article_266", "label": "第266条", "type": "article", "size": 38.3, "color": "#4ECDC4", "case_count": 383}, {"id": "article_205", "label": "第205条", "type": "article", "size": 37.2, "color": "#4ECDC4", "case_count": 372}, {"id": "article_196", "label": "第196条", "type": "article", "size": 32.8, "color": "#4ECDC4", "case_count": 328}, {"id": "article_356", "label": "第356条", "type": "article", "size": 30.4, "color": "#4ECDC4", "case_count": 304}, {"id": "article_114", "label": "第114条", "type": "article", "size": 30.4, "color": "#4ECDC4", "case_count": 304}, {"id": "article_224", "label": "第224条", "type": "article", "size": 30.0, "color": "#4ECDC4", "case_count": 300}, {"id": "article_382", "label": "第382条", "type": "article", "size": 29.6, "color": "#4ECDC4", "case_count": 296}, {"id": "article_293", "label": "第293条", "type": "article", "size": 29.4, "color": "#4ECDC4", "case_count": 294}, {"id": "article_267", "label": "第267条", "type": "article", "size": 29.0, "color": "#4ECDC4", "case_count": 290}, {"id": "article_276", "label": "第276条", "type": "article", "size": 28.5, "color": "#4ECDC4", "case_count": 285}, {"id": "article_238", "label": "第238条", "type": "article", "size": 27.3, "color": "#4ECDC4", "case_count": 273}, {"id": "article_390", "label": "第390条", "type": "article", "size": 25.2, "color": "#4ECDC4", "case_count": 252}, {"id": "article_128", "label": "第128条", "type": "article", "size": 25.1, "color": "#4ECDC4", "case_count": 251}, {"id": "article_277", "label": "第277条", "type": "article", "size": 24.9, "color": "#4ECDC4", "case_count": 249}, {"id": "article_236", "label": "第236条", "type": "article", "size": 24.4, "color": "#4ECDC4", "case_count": 244}, {"id": "article_115", "label": "第115条", "type": "article", "size": 23.8, "color": "#4ECDC4", "case_count": 238}, {"id": "article_269", "label": "第269条", "type": "article", "size": 23.6, "color": "#4ECDC4", "case_count": 236}, {"id": "article_125", "label": "第125条", "type": "article", "size": 23.1, "color": "#4ECDC4", "case_count": 231}, {"id": "article_271", "label": "第271条", "type": "article", "size": 23.0, "color": "#4ECDC4", "case_count": 230}, {"id": "article_348", "label": "第348条", "type": "article", "size": 22.7, "color": "#4ECDC4", "case_count": 227}, {"id": "article_163", "label": "第163条", "type": "article", "size": 22.4, "color": "#4ECDC4", "case_count": 224}, {"id": "article_389", "label": "第389条", "type": "article", "size": 22.4, "color": "#4ECDC4", "case_count": 224}, {"id": "article_232", "label": "第232条", "type": "article", "size": 21.7, "color": "#4ECDC4", "case_count": 217}, {"id": "article_354", "label": "第354条", "type": "article", "size": 21.6, "color": "#4ECDC4", "case_count": 216}, {"id": "article_384", "label": "第384条", "type": "article", "size": 21.5, "color": "#4ECDC4", "case_count": 215}, {"id": "article_274", "label": "第274条", "type": "article", "size": 21.4, "color": "#4ECDC4", "case_count": 214}, {"id": "article_272", "label": "第272条", "type": "article", "size": 21.4, "color": "#4ECDC4", "case_count": 214}, {"id": "article_312", "label": "第312条", "type": "article", "size": 21.3, "color": "#4ECDC4", "case_count": 213}, {"id": "article_176", "label": "第176条", "type": "article", "size": 21.3, "color": "#4ECDC4", "case_count": 213}, {"id": "article_342", "label": "第342条", "type": "article", "size": 21.2, "color": "#4ECDC4", "case_count": 212}, {"id": "article_292", "label": "第292条", "type": "article", "size": 20.9, "color": "#4ECDC4", "case_count": 209}, {"id": "article_336", "label": "第336条", "type": "article", "size": 20.7, "color": "#4ECDC4", "case_count": 207}, {"id": "article_175", "label": "第175条", "type": "article", "size": 20.7, "color": "#4ECDC4", "case_count": 207}, {"id": "article_275", "label": "第275条", "type": "article", "size": 20.6, "color": "#4ECDC4", "case_count": 206}, {"id": "article_225", "label": "第225条", "type": "article", "size": 20.1, "color": "#4ECDC4", "case_count": 201}, {"id": "article_141", "label": "第141条", "type": "article", "size": 20.1, "color": "#4ECDC4", "case_count": 201}, {"id": "article_341", "label": "第341条", "type": "article", "size": 20.0, "color": "#4ECDC4", "case_count": 200}, {"id": "article_313", "label": "第313条", "type": "article", "size": 20.0, "color": "#4ECDC4", "case_count": 200}, {"id": "article_310", "label": "第310条", "type": "article", "size": 20.0, "color": "#4ECDC4", "case_count": 200}, {"id": "article_233", "label": "第233条", "type": "article", "size": 19.8, "color": "#4ECDC4", "case_count": 198}, {"id": "article_344", "label": "第344条", "type": "article", "size": 19.8, "color": "#4ECDC4", "case_count": 198}, {"id": "article_351", "label": "第351条", "type": "article", "size": 19.7, "color": "#4ECDC4", "case_count": 197}, {"id": "article_214", "label": "第214条", "type": "article", "size": 19.5, "color": "#4ECDC4", "case_count": 195}, {"id": "article_143", "label": "第143条", "type": "article", "size": 19.5, "color": "#4ECDC4", "case_count": 195}, {"id": "article_144", "label": "第144条", "type": "article", "size": 19.4, "color": "#4ECDC4", "case_count": 194}, {"id": "article_213", "label": "第213条", "type": "article", "size": 19.4, "color": "#4ECDC4", "case_count": 194}, {"id": "article_338", "label": "第338条", "type": "article", "size": 19.3, "color": "#4ECDC4", "case_count": 193}, {"id": "article_237", "label": "第237条", "type": "article", "size": 19.2, "color": "#4ECDC4", "case_count": 192}, {"id": "article_134", "label": "第134条", "type": "article", "size": 18.1, "color": "#4ECDC4", "case_count": 181}, {"id": "article_364", "label": "第364条", "type": "article", "size": 15.6, "color": "#4ECDC4", "case_count": 156}, {"id": "article_357", "label": "第357条", "type": "article", "size": 14.5, "color": "#4ECDC4", "case_count": 145}, {"id": "article_358", "label": "第358条", "type": "article", "size": 13.3, "color": "#4ECDC4", "case_count": 133}, {"id": "article_245", "label": "第245条", "type": "article", "size": 12.7, "color": "#4ECDC4", "case_count": 127}, {"id": "article_177", "label": "第177条", "type": "article", "size": 12.3, "color": "#4ECDC4", "case_count": 123}, {"id": "article_279", "label": "第279条", "type": "article", "size": 11.1, "color": "#4ECDC4", "case_count": 111}, {"id": "article_393", "label": "第393条", "type": "article", "size": 10.9, "color": "#4ECDC4", "case_count": 109}, {"id": "article_140", "label": "第140条", "type": "article", "size": 10.5, "color": "#4ECDC4", "case_count": 105}, {"id": "article_153", "label": "第153条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 93}, {"id": "article_235", "label": "第235条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 89}, {"id": "article_340", "label": "第340条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 77}, {"id": "article_118", "label": "第118条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 76}, {"id": "article_343", "label": "第343条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 75}, {"id": "article_192", "label": "第192条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 72}, {"id": "article_124", "label": "第124条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 64}, {"id": "article_240", "label": "第240条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 61}, {"id": "article_239", "label": "第239条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 58}, {"id": "article_258", "label": "第258条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 58}, {"id": "article_307", "label": "第307条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 56}, {"id": "article_210", "label": "第210条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 50}, {"id": "article_217", "label": "第217条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 46}, {"id": "article_164", "label": "第164条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 42}, {"id": "article_314", "label": "第314条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 37}, {"id": "article_228", "label": "第228条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 36}, {"id": "article_288", "label": "第288条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 36}, {"id": "article_209", "label": "第209条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 35}, {"id": "article_253", "label": "第253条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 35}, {"id": "article_172", "label": "第172条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 35}, {"id": "article_135", "label": "第135条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 35}, {"id": "article_290", "label": "第290条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 34}, {"id": "article_198", "label": "第198条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 31}, {"id": "article_328", "label": "第328条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 31}, {"id": "article_291", "label": "第291条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 29}, {"id": "article_186", "label": "第186条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 27}, {"id": "article_151", "label": "第151条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 27}, {"id": "article_226", "label": "第226条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 27}, {"id": "article_349", "label": "第349条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 25}, {"id": "article_346", "label": "第346条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 25}, {"id": "article_194", "label": "第194条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 25}, {"id": "article_243", "label": "第243条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 24}, {"id": "article_171", "label": "第171条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 22}, {"id": "article_372", "label": "第372条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 22}, {"id": "article_193", "label": "第193条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 21}, {"id": "article_388", "label": "第388条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 21}, {"id": "article_392", "label": "第392条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 21}, {"id": "article_387", "label": "第387条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 20}, {"id": "article_353", "label": "第353条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 19}, {"id": "article_350", "label": "第350条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 19}, {"id": "article_316", "label": "第316条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 19}, {"id": "article_201", "label": "第201条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 18}, {"id": "article_158", "label": "第158条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 17}, {"id": "article_231", "label": "第231条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 16}, {"id": "article_223", "label": "第223条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 16}, {"id": "article_375", "label": "第375条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 16}, {"id": "article_220", "label": "第220条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 16}, {"id": "article_262", "label": "第262条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 16}, {"id": "article_396", "label": "第396条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 16}, {"id": "article_127", "label": "第127条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 15}, {"id": "article_417", "label": "第417条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 15}, {"id": "article_270", "label": "第270条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 14}, {"id": "article_305", "label": "第305条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 14}, {"id": "article_162", "label": "第162条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 13}, {"id": "article_367", "label": "第367条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 13}, {"id": "article_399", "label": "第399条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 13}, {"id": "article_286", "label": "第286条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 13}, {"id": "article_391", "label": "第391条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 12}, {"id": "article_261", "label": "第261条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 12}, {"id": "article_315", "label": "第315条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 11}, {"id": "article_413", "label": "第413条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 10}, {"id": "article_130", "label": "第130条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 10}, {"id": "article_215", "label": "第215条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 10}, {"id": "article_285", "label": "第285条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 9}, {"id": "article_156", "label": "第156条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 9}, {"id": "article_168", "label": "第168条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 8}, {"id": "article_241", "label": "第241条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 8}, {"id": "article_283", "label": "第283条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 8}, {"id": "article_302", "label": "第302条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 8}, {"id": "article_333", "label": "第333条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 8}, {"id": "article_246", "label": "第246条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 7}, {"id": "article_361", "label": "第361条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 7}, {"id": "article_211", "label": "第211条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 7}, {"id": "article_360", "label": "第360条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 7}, {"id": "article_260", "label": "第260条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 7}, {"id": "article_185", "label": "第185条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 6}, {"id": "article_282", "label": "第282条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 6}, {"id": "article_227", "label": "第227条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 6}, {"id": "article_136", "label": "第136条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 5}, {"id": "article_149", "label": "第149条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 5}, {"id": "article_117", "label": "第117条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 5}, {"id": "article_152", "label": "第152条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 5}, {"id": "article_352", "label": "第352条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 5}, {"id": "article_281", "label": "第281条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 5}, {"id": "article_295", "label": "第295条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 5}, {"id": "article_147", "label": "第147条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 4}, {"id": "article_418", "label": "第418条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 4}, {"id": "article_402", "label": "第402条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 4}, {"id": "article_244", "label": "第244条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 4}, {"id": "article_159", "label": "第159条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_294", "label": "第294条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_395", "label": "第395条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_273", "label": "第273条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_248", "label": "第248条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_122", "label": "第122条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_200", "label": "第200条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_308", "label": "第308条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_191", "label": "第191条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_369", "label": "第369条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_119", "label": "第119条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_170", "label": "第170条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_161", "label": "第161条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 3}, {"id": "article_404", "label": "第404条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 2}, {"id": "article_116", "label": "第116条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 2}, {"id": "article_199", "label": "第199条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 2}, {"id": "article_326", "label": "第326条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 2}, {"id": "article_268", "label": "第268条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 2}, {"id": "article_150", "label": "第150条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 1}, {"id": "article_132", "label": "第132条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 1}, {"id": "article_184", "label": "第184条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 1}, {"id": "article_155", "label": "第155条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 1}, {"id": "article_212", "label": "第212条", "type": "article", "size": 10, "color": "#4ECDC4", "case_count": 1}];
+        const edges = [{"source": "crime_[走私、贩卖、运输、制造]毒品", "target": "article_347", "weight": 1612, "width": 8, "label": "1612案例"}, {"source": "crime_[走私、贩卖、运输、制造]毒品", "target": "article_356", "weight": 295, "width": 5.9, "label": "295案例"}, {"source": "crime_[走私、贩卖、运输、制造]毒品", "target": "article_357", "weight": 131, "width": 2.62, "label": "131案例"}, {"source": "crime_[走私、贩卖、运输、制造]毒品", "target": "article_354", "weight": 76, "width": 1.52, "label": "76案例"}, {"source": "crime_[走私、贩卖、运输、制造]毒品", "target": "article_340", "weight": 13, "width": 1, "label": "13案例"}, {"source": "crime_受贿", "target": "article_383", "weight": 487, "width": 8, "label": "487案例"}, {"source": "crime_受贿", "target": "article_385", "weight": 346, "width": 6.92, "label": "346案例"}, {"source": "crime_受贿", "target": "article_386", "weight": 327, "width": 6.54, "label": "327案例"}, {"source": "crime_受贿", "target": "article_382", "weight": 29, "width": 1, "label": "29案例"}, {"source": "crime_受贿", "target": "article_388", "weight": 7, "width": 1, "label": "7案例"}, {"source": "crime_盗窃", "target": "article_264", "weight": 950, "width": 8, "label": "950案例"}, {"source": "crime_盗窃", "target": "article_263", "weight": 77, "width": 1.54, "label": "77案例"}, {"source": "crime_盗窃", "target": "article_269", "weight": 33, "width": 1, "label": "33案例"}, {"source": "crime_盗窃", "target": "article_267", "weight": 26, "width": 1, "label": "26案例"}, {"source": "crime_盗窃", "target": "article_266", "weight": 13, "width": 1, "label": "13案例"}, {"source": "crime_抢劫", "target": "article_263", "weight": 359, "width": 7.18, "label": "359案例"}, {"source": "crime_抢劫", "target": "article_269", "weight": 203, "width": 4.06, "label": "203案例"}, {"source": "crime_抢劫", "target": "article_267", "weight": 129, "width": 2.58, "label": "129案例"}, {"source": "crime_抢劫", "target": "article_264", "weight": 95, "width": 1.9, "label": "95案例"}, {"source": "crime_抢劫", "target": "article_274", "weight": 9, "width": 1, "label": "9案例"}, {"source": "crime_贪污", "target": "article_383", "weight": 286, "width": 5.72, "label": "286案例"}, {"source": "crime_贪污", "target": "article_382", "weight": 241, "width": 4.82, "label": "241案例"}, {"source": "crime_贪污", "target": "article_385", "weight": 30, "width": 1, "label": "30案例"}, {"source": "crime_贪污", "target": "article_386", "weight": 29, "width": 1, "label": "29案例"}, {"source": "crime_贪污", "target": "article_384", "weight": 7, "width": 1, "label": "7案例"}, {"source": "crime_故意伤害", "target": "article_234", "weight": 590, "width": 8, "label": "590案例"}, {"source": "crime_故意伤害", "target": "article_233", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_故意伤害", "target": "article_238", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_故意伤害", "target": "article_236", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_故意伤害", "target": "article_232", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_行贿", "target": "article_390", "weight": 214, "width": 4.28, "label": "214案例"}, {"source": "crime_行贿", "target": "article_389", "weight": 203, "width": 4.06, "label": "203案例"}, {"source": "crime_行贿", "target": "article_385", "weight": 7, "width": 1, "label": "7案例"}, {"source": "crime_行贿", "target": "article_386", "weight": 6, "width": 1, "label": "6案例"}, {"source": "crime_行贿", "target": "article_388", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_诈骗", "target": "article_266", "weight": 351, "width": 7.02, "label": "351案例"}, {"source": "crime_诈骗", "target": "article_264", "weight": 12, "width": 1, "label": "12案例"}, {"source": "crime_信用卡诈骗", "target": "article_196", "weight": 325, "width": 6.5, "label": "325案例"}, {"source": "crime_信用卡诈骗", "target": "article_266", "weight": 14, "width": 1, "label": "14案例"}, {"source": "crime_信用卡诈骗", "target": "article_224", "weight": 5, "width": 1, "label": "5案例"}, {"source": "crime_信用卡诈骗", "target": "article_264", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_信用卡诈骗", "target": "article_271", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_虚开增值税专用发票、用于骗取出口退税、抵扣税款发票", "target": "article_205", "weight": 329, "width": 6.58, "label": "329案例"}, {"source": "crime_虚开增值税专用发票、用于骗取出口退税、抵扣税款发票", "target": "article_280", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_虚开增值税专用发票、用于骗取出口退税、抵扣税款发票", "target": "article_209", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_虚开增值税专用发票、用于骗取出口退税、抵扣税款发票", "target": "article_176", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_虚开增值税专用发票、用于骗取出口退税、抵扣税款发票", "target": "article_158", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_寻衅滋事", "target": "article_293", "weight": 290, "width": 5.8, "label": "290案例"}, {"source": "crime_寻衅滋事", "target": "article_292", "weight": 7, "width": 1, "label": "7案例"}, {"source": "crime_寻衅滋事", "target": "article_290", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_寻衅滋事", "target": "article_291", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_寻衅滋事", "target": "article_294", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_容留他人吸毒", "target": "article_347", "weight": 131, "width": 2.62, "label": "131案例"}, {"source": "crime_容留他人吸毒", "target": "article_354", "weight": 106, "width": 2.12, "label": "106案例"}, {"source": "crime_容留他人吸毒", "target": "article_348", "weight": 7, "width": 1, "label": "7案例"}, {"source": "crime_容留他人吸毒", "target": "article_356", "weight": 6, "width": 1, "label": "6案例"}, {"source": "crime_容留他人吸毒", "target": "article_357", "weight": 5, "width": 1, "label": "5案例"}, {"source": "crime_危险驾驶", "target": "article_133", "weight": 290, "width": 5.8, "label": "290案例"}, {"source": "crime_伪造、变造、买卖]国家机关[公文、证件、印章", "target": "article_280", "weight": 271, "width": 5.42, "label": "271案例"}, {"source": "crime_伪造、变造、买卖]国家机关[公文、证件、印章", "target": "article_375", "weight": 3, "width": 1, "label": "3案例"}, {"source": "crime_伪造、变造、买卖]国家机关[公文、证件、印章", "target": "article_175", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_伪造、变造、买卖]国家机关[公文、证件、印章", "target": "article_279", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_伪造、变造、买卖]国家机关[公文、证件、印章", "target": "article_209", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_滥用职权", "target": "article_397", "weight": 185, "width": 3.7, "label": "185案例"}, {"source": "crime_滥用职权", "target": "article_383", "weight": 36, "width": 1, "label": "36案例"}, {"source": "crime_滥用职权", "target": "article_385", "weight": 23, "width": 1, "label": "23案例"}, {"source": "crime_滥用职权", "target": "article_386", "weight": 22, "width": 1, "label": "22案例"}, {"source": "crime_滥用职权", "target": "article_168", "weight": 8, "width": 1, "label": "8案例"}, {"source": "crime_非法拘禁", "target": "article_238", "weight": 260, "width": 5.2, "label": "260案例"}, {"source": "crime_非法拘禁", "target": "article_347", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_非法拘禁", "target": "article_263", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_非法拘禁", "target": "article_303", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_非法拘禁", "target": "article_354", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_[组织、强迫、引诱、容留、介绍]卖淫", "target": "article_359", "weight": 198, "width": 3.96, "label": "198案例"}, {"source": "crime_[组织、强迫、引诱、容留、介绍]卖淫", "target": "article_358", "weight": 66, "width": 1.32, "label": "66案例"}, {"source": "crime_[组织、强迫、引诱、容留、介绍]卖淫", "target": "article_361", "weight": 3, "width": 1, "label": "3案例"}, {"source": "crime_[组织、强迫、引诱、容留、介绍]卖淫", "target": "article_347", "weight": 2, "width": 1, "label": "2案例"}, {"source": "crime_[组织、强迫、引诱、容留、介绍]卖淫", "target": "article_266", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_[制造、贩卖、传播]淫秽物品", "target": "article_363", "weight": 184, "width": 3.68, "label": "184案例"}, {"source": "crime_[制造、贩卖、传播]淫秽物品", "target": "article_364", "weight": 78, "width": 1.56, "label": "78案例"}, {"source": "crime_[制造、贩卖、传播]淫秽物品", "target": "article_367", "weight": 6, "width": 1, "label": "6案例"}, {"source": "crime_[制造、贩卖、传播]淫秽物品", "target": "article_217", "weight": 4, "width": 1, "label": "4案例"}, {"source": "crime_[制造、贩卖、传播]淫秽物品", "target": "article_285", "weight": 1, "width": 1, "label": "1案例"}, {"source": "crime_非法[持有、私藏][枪支、弹药]", "target": "article_128", "weight": 229, "width": 4.58, "label": "229案例"}, {"source": "crime_非法[持有、私藏][枪支、弹药]", "target": "article_347", "weight": 10, "width": 1, "label": "10案例"}, {"source": "crime_非法[持有、私藏][枪支、弹药]", "target": "article_348", "weight": 7, "width": 1, "label": "7案例"}, {"source": "crime_非法[持有、私藏][枪支、弹药]", "target": "article_125", "weight": 5, "width": 1, "label": "5案例"}, {"source": "crime_非法[持有、私藏][枪支、弹药]", "target": "article_264", "weight": 3, "width": 1, "label": "3案例"}, {"source": "crime_强奸", "target": "article_236", "weight": 239, "width": 4.78, "label": "239案例"}, {"source": "crime_强奸", "target": "article_264", "weight": 8, "width": 1, "label": "8案例"}, {"source": "crime_强奸", "target": "article_237", "weight": 7, "width": 1, "label": "7案例"}, {"source": "crime_强奸", "target": "article_263", "weight": 6, "width": 1, "label": "6案例"}, {"source": "crime_强奸", "target": "article_336", "weight": 2, "width": 1, "label": "2案例"}];
+        
+        console.log('加载节点数:', nodes.length);
+        console.log('加载边数:', edges.length);
+        
+        // 设置SVG
+        const container = document.getElementById('graph-container');
+        const width = container.offsetWidth;
+        const height = 700;
+        
+        const svg = d3.select('#graph-container')
+            .append('svg')
+            .attr('width', width)
+            .attr('height', height);
+        
+        // 添加缩放功能
+        const g = svg.append('g');
+        
+        const zoom = d3.zoom()
+            .scaleExtent([0.1, 4])
+            .on('zoom', (event) => {
+                g.attr('transform', event.transform);
+            });
+        
+        svg.call(zoom);
+        
+        // 创建工具提示
+        const tooltip = d3.select('body').append('div')
+            .attr('class', 'tooltip')
+            .style('opacity', 0);
+        
+        // 力导向图
+        const simulation = d3.forceSimulation(nodes)
+            .force('link', d3.forceLink(edges).id(d => d.id).distance(150))
+            .force('charge', d3.forceManyBody().strength(-400))
+            .force('center', d3.forceCenter(width / 2, height / 2))
+            .force('collision', d3.forceCollide().radius(d => Math.sqrt(d.size) * 2 + 10));
+        
+        // 绘制边
+        const link = g.append('g')
+            .selectAll('line')
+            .data(edges)
+            .enter().append('line')
+            .attr('class', 'link')
+            .attr('stroke-width', d => d.width || 2);
+        
+        // 绘制节点
+        const node = g.append('g')
+            .selectAll('g')
+            .data(nodes)
+            .enter().append('g')
+            .attr('class', 'node')
+            .call(d3.drag()
+                .on('start', dragstarted)
+                .on('drag', dragged)
+                .on('end', dragended));
+        
+        // 添加圆形
+        node.append('circle')
+            .attr('r', d => Math.sqrt(d.size) * 2.5)
+            .attr('fill', d => d.color)
+            .on('mouseover', function(event, d) {
+                tooltip.transition()
+                    .duration(200)
+                    .style('opacity', .95);
+                
+                let tooltipHtml = `<strong>${d.label}</strong><br/>`;
+                tooltipHtml += `类型: ${d.type === 'crime' ? '罪名' : '法条'}<br/>`;
+                if (d.case_count) {
+                    tooltipHtml += `案例数: ${d.case_count}`;
+                }
+                
+                tooltip.html(tooltipHtml)
+                    .style('left', (event.pageX + 15) + 'px')
+                    .style('top', (event.pageY - 28) + 'px');
+                
+                d3.select(this).transition()
+                    .duration(200)
+                    .attr('r', d => Math.sqrt(d.size) * 3);
+            })
+            .on('mouseout', function(d) {
+                tooltip.transition()
+                    .duration(500)
+                    .style('opacity', 0);
+                
+                d3.select(this).transition()
+                    .duration(200)
+                    .attr('r', d => Math.sqrt(d.size) * 2.5);
+            });
+        
+        // 添加标签
+        node.append('text')
+            .attr('dy', 0)
+            .text(d => d.label)
+            .style('font-size', d => Math.max(9, Math.sqrt(d.size) * 1.5) + 'px');
+        
+        // 更新位置
+        simulation.on('tick', () => {
+            link
+                .attr('x1', d => d.source.x)
+                .attr('y1', d => d.source.y)
+                .attr('x2', d => d.target.x)
+                .attr('y2', d => d.target.y);
+            
+            node.attr('transform', d => `translate(${d.x},${d.y})`);
+        });
+        
+        // 拖拽函数
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+        
+        // 控制函数
+        function resetSimulation() {
+            simulation.alpha(1).restart();
+        }
+        
+        function zoomIn() {
+            svg.transition().call(zoom.scaleBy, 1.3);
+        }
+        
+        function zoomOut() {
+            svg.transition().call(zoom.scaleBy, 0.7);
+        }
+    </script>
+</body>
+</html>

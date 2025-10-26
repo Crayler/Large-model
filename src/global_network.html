@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>法律知识图谱可视化</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 8px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        #graph-container {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .node {
+            cursor: pointer;
+        }
+        .node circle {
+            stroke: #fff;
+            stroke-width: 2px;
+        }
+        .node text {
+            font-size: 12px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+        .link {
+            stroke: #999;
+            stroke-opacity: 0.6;
+        }
+        .tooltip {
+            position: absolute;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 5px;
+            pointer-events: none;
+            font-size: 12px;
+            z-index: 1000;
+        }
+        .legend {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .legend-item {
+            display: inline-block;
+            margin: 0 20px;
+        }
+        .legend-color {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>法律知识图谱可视化</h1>
+            <p>罪名-法条关系网络图</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">10</div>
+                <div class="stat-label">节点数量</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">4</div>
+                <div class="stat-label">关系数量</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">5</div>
+                <div class="stat-label">罪名节点</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">5</div>
+                <div class="stat-label">法条节点</div>
+            </div>
+        </div>
+        
+        <div id="graph-container"></div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #FF6B6B;"></span>
+                罪名节点
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #4ECDC4;"></span>
+                法条节点
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据
+        const nodes = [{"id": "crime_容留他人吸毒", "label": "容留他人吸毒罪", "type": "crime", "size": 25, "color": "#FF6B6B"}, {"id": "crime_[走私、贩卖、运输、制造]毒品", "label": "[走私、贩卖、运输、制造]毒品罪", "type": "crime", "size": 24, "color": "#FF6B6B"}, {"id": "crime_非法[持有、私藏][枪支、弹药]", "label": "非法[持有、私藏][枪支、弹药]罪", "type": "crime", "size": 17, "color": "#FF6B6B"}, {"id": "crime_非法拘禁", "label": "非法拘禁罪", "type": "crime", "size": 16, "color": "#FF6B6B"}, {"id": "crime_掩饰、隐瞒][犯所得、犯所得收益", "label": "掩饰、隐瞒][犯所得、犯所得收益罪", "type": "crime", "size": 14, "color": "#FF6B6B"}, {"id": "article_354", "label": "第354条", "type": "article", "size": 22, "color": "#4ECDC4"}, {"id": "article_264", "label": "第264条", "type": "article", "size": 21, "color": "#4ECDC4"}, {"id": "article_263", "label": "第263条", "type": "article", "size": 21, "color": "#4ECDC4"}, {"id": "article_280", "label": "第280条", "type": "article", "size": 20, "color": "#4ECDC4"}, {"id": "article_347", "label": "第347条", "type": "article", "size": 16, "color": "#4ECDC4"}];
+        const edges = [{"source": "crime_容留他人吸毒", "target": "article_347", "weight": 0.452, "width": 2.62, "label": "131案例"}, {"source": "crime_容留他人吸毒", "target": "article_354", "weight": 0.366, "width": 2.12, "label": "106案例"}, {"source": "crime_[走私、贩卖、运输、制造]毒品", "target": "article_347", "weight": 0.743, "width": 8, "label": "1612案例"}, {"source": "crime_掩饰、隐瞒][犯所得、犯所得收益", "target": "article_264", "weight": 0.071, "width": 1, "label": "17案例"}];
+        
+        // 设置SVG
+        const width = document.getElementById('graph-container').offsetWidth;
+        const height = 600;
+        
+        const svg = d3.select('#graph-container')
+            .append('svg')
+            .attr('width', width)
+            .attr('height', height);
+        
+        // 创建工具提示
+        const tooltip = d3.select('body').append('div')
+            .attr('class', 'tooltip')
+            .style('opacity', 0);
+        
+        // 力导向图
+        const simulation = d3.forceSimulation(nodes)
+            .force('link', d3.forceLink(edges).id(d => d.id).distance(100))
+            .force('charge', d3.forceManyBody().strength(-300))
+            .force('center', d3.forceCenter(width / 2, height / 2));
+        
+        // 绘制边
+        const link = svg.append('g')
+            .selectAll('line')
+            .data(edges)
+            .enter().append('line')
+            .attr('class', 'link')
+            .attr('stroke-width', d => Math.sqrt(d.weight) * 2);
+        
+        // 绘制节点
+        const node = svg.append('g')
+            .selectAll('g')
+            .data(nodes)
+            .enter().append('g')
+            .attr('class', 'node')
+            .call(d3.drag()
+                .on('start', dragstarted)
+                .on('drag', dragged)
+                .on('end', dragended));
+        
+        // 添加圆形
+        node.append('circle')
+            .attr('r', d => Math.sqrt(d.size) * 2)
+            .attr('fill', d => d.color)
+            .on('mouseover', function(event, d) {
+                tooltip.transition()
+                    .duration(200)
+                    .style('opacity', .9);
+                tooltip.html(`
+                    <strong>${d.label}</strong><br/>
+                    类型: ${d.type === 'crime' ? '罪名' : '法条'}<br/>
+                    大小: ${d.size}
+                `)
+                    .style('left', (event.pageX + 10) + 'px')
+                    .style('top', (event.pageY - 28) + 'px');
+            })
+            .on('mouseout', function(d) {
+                tooltip.transition()
+                    .duration(500)
+                    .style('opacity', 0);
+            });
+        
+        // 添加标签
+        node.append('text')
+            .attr('dx', 0)
+            .attr('dy', 0)
+            .text(d => d.label)
+            .style('font-size', '10px')
+            .style('text-anchor', 'middle');
+        
+        // 更新位置
+        simulation.on('tick', () => {
+            link
+                .attr('x1', d => d.source.x)
+                .attr('y1', d => d.source.y)
+                .attr('x2', d => d.target.x)
+                .attr('y2', d => d.target.y);
+            
+            node
+                .attr('transform', d => `translate(${d.x},${d.y})`);
+        });
+        
+        // 拖拽函数
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+    </script>
+</body>
+</html>

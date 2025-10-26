@@ -1,0 +1,21 @@
+{
+  "statistics": {
+    "total_files_processed": 0,
+    "total_chapters": 0,
+    "total_articles": 0,
+    "total_crimes": 0,
+    "total_cases": 0,
+    "total_relations": 0,
+    "duplicates_removed": 0,
+    "entities_merged": 0,
+    "versions_created": 0,
+    "processing_errors": []
+  },
+  "entity_registry": {
+    "chapters": {},
+    "articles": {},
+    "crimes": {},
+    "cases": {}
+  },
+  "relation_registry": {}
+}

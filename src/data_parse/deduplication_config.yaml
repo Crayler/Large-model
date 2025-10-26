@@ -1,0 +1,119 @@
+# 去重和版本管理配置文件
+
+# 去重配置
+deduplication:
+  # 是否启用去重
+  enable_deduplication: true
+  
+  # 是否合并相似实体
+  merge_similar_entities: true
+  
+  # 相似度阈值（0.0-1.0）
+  similarity_threshold: 0.8
+  
+  # 是否保留版本历史
+  preserve_versions: true
+  
+  # 每个实体最大版本数
+  max_versions_per_entity: 5
+  
+  # 版本清理策略
+  version_cleanup:
+    # 是否自动清理旧版本
+    auto_cleanup: true
+    
+    # 保留版本天数
+    keep_days: 30
+    
+    # 清理频率（小时）
+    cleanup_interval_hours: 24
+
+# 实体合并策略
+merge_strategies:
+  # 章节合并策略
+  chapters:
+    # 合并条件
+    merge_conditions:
+      - "chapter_number相同"
+      - "chapter_title相似度 > 0.8"
+    
+    # 合并操作
+    merge_actions:
+      - "合并元数据"
+      - "合并源文件列表"
+      - "保留最新内容"
+  
+  # 法条合并策略
+  articles:
+    merge_conditions:
+      - "article_number相同"
+      - "content相似度 > 0.7"
+    
+    merge_actions:
+      - "保留更长的内容"
+      - "合并元数据"
+      - "更新最后修改时间"
+  
+  # 罪名合并策略
+  crimes:
+    merge_conditions:
+      - "crime_name完全相同"
+    
+    merge_actions:
+      - "合并元数据"
+      - "合并来源信息"
+  
+  # 案例合并策略
+  cases:
+    merge_conditions:
+      - "case_id相同"
+      - "fact相似度 > 0.9"
+    
+    merge_actions:
+      - "保留更详细的事实描述"
+      - "合并判决信息"
+      - "合并元数据"
+
+# 关系去重策略
+relations:
+  # 关系去重条件
+  deduplication_conditions:
+    - "source和target相同"
+    - "relation_type相同"
+  
+  # 关系合并策略
+  merge_strategies:
+    - "合并上下文信息"
+    - "计算平均置信度"
+    - "保留所有源文件信息"
+
+# Neo4j导入策略
+neo4j_import:
+  # 使用MERGE而不是CREATE
+  use_merge: true
+  
+  # 创建唯一性约束
+  create_constraints: true
+  
+  # 更新策略
+  update_strategy: "overwrite"  # overwrite, append, merge
+  
+  # 批量导入大小
+  batch_size: 1000
+  
+  # 是否记录导入日志
+  log_imports: true
+
+# 监控和报告
+monitoring:
+  # 是否生成去重报告
+  generate_reports: true
+  
+  # 报告格式
+  report_formats: ["json", "html"]
+  
+  # 统计信息收集
+  collect_statistics: true
+  
+  # 性能监控
+  performance_monitoring: true

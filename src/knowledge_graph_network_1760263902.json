@@ -1,0 +1,108 @@
+{
+  "nodes": [
+    {
+      "id": "crime_容留他人吸毒",
+      "label": "容留他人吸毒罪",
+      "type": "crime",
+      "size": 25,
+      "color": "#FF6B6B"
+    },
+    {
+      "id": "crime_[走私、贩卖、运输、制造]毒品",
+      "label": "[走私、贩卖、运输、制造]毒品罪",
+      "type": "crime",
+      "size": 24,
+      "color": "#FF6B6B"
+    },
+    {
+      "id": "crime_非法[持有、私藏][枪支、弹药]",
+      "label": "非法[持有、私藏][枪支、弹药]罪",
+      "type": "crime",
+      "size": 17,
+      "color": "#FF6B6B"
+    },
+    {
+      "id": "crime_非法拘禁",
+      "label": "非法拘禁罪",
+      "type": "crime",
+      "size": 16,
+      "color": "#FF6B6B"
+    },
+    {
+      "id": "crime_掩饰、隐瞒][犯所得、犯所得收益",
+      "label": "掩饰、隐瞒][犯所得、犯所得收益罪",
+      "type": "crime",
+      "size": 14,
+      "color": "#FF6B6B"
+    },
+    {
+      "id": "article_354",
+      "label": "第354条",
+      "type": "article",
+      "size": 22,
+      "color": "#4ECDC4"
+    },
+    {
+      "id": "article_264",
+      "label": "第264条",
+      "type": "article",
+      "size": 21,
+      "color": "#4ECDC4"
+    },
+    {
+      "id": "article_263",
+      "label": "第263条",
+      "type": "article",
+      "size": 21,
+      "color": "#4ECDC4"
+    },
+    {
+      "id": "article_280",
+      "label": "第280条",
+      "type": "article",
+      "size": 20,
+      "color": "#4ECDC4"
+    },
+    {
+      "id": "article_347",
+      "label": "第347条",
+      "type": "article",
+      "size": 16,
+      "color": "#4ECDC4"
+    }
+  ],
+  "edges": [
+    {
+      "source": "crime_容留他人吸毒",
+      "target": "article_347",
+      "weight": 0.452,
+      "width": 2.62,
+      "label": "131案例"
+    },
+    {
+      "source": "crime_容留他人吸毒",
+      "target": "article_354",
+      "weight": 0.366,
+      "width": 2.12,
+      "label": "106案例"
+    },
+    {
+      "source": "crime_[走私、贩卖、运输、制造]毒品",
+      "target": "article_347",
+      "weight": 0.743,
+      "width": 8,
+      "label": "1612案例"
+    },
+    {
+      "source": "crime_掩饰、隐瞒][犯所得、犯所得收益",
+      "target": "article_264",
+      "weight": 0.071,
+      "width": 1,
+      "label": "17案例"
+    }
+  ],
+  "center_entity": null,
+  "entity_type": "global",
+  "total_nodes": 10,
+  "total_edges": 4
+}
